@@ -1,12 +1,10 @@
 local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
 
--- 🌟 Variáveis Globais
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
--- Estados das funções
 local autoShootSheriff = false
 local autoShootMurder = false
 local autoKnife = false
@@ -21,17 +19,15 @@ local infiniteJumpEnabled = false
 local flyEnabled = false
 local hitboxExpanded = false
 
--- Valores configuráveis
 local walkSpeedValue = 16
 local flySpeed = 50
 
--- 🌟 Criação da Janela
 local Window = Rayfield:CreateWindow({
-    Name = "Big Hub | Murder Mystery 2",
+    Name = "xonad Hub| Murder Mystery 2",
     Icon = 0,
     LoadingTitle = "xonad hub Loading...",
-    LoadingSubtitle = "best script",
-    ShowText = "xonad Hub MM2",
+    LoadingSubtitle = "the best script",
+    ShowText = "Big Hub MM2",
     Theme = "Amethyst",
     ToggleUIKeybind = "K",
     
@@ -62,13 +58,11 @@ local Window = Rayfield:CreateWindow({
     }
 })
 
--- 🌟 Criando Tabs
 local MainTab = Window:CreateTab("Main", 4483362458)
 local AutoTab = Window:CreateTab("Auto", 4483362458)
 local VisualTab = Window:CreateTab("Visual", 4483362458)
 local TeleportTab = Window:CreateTab("Teleport", 4483362458)
 
--- 🌟 Notificação Inicial
 Rayfield:Notify({
     Title = "Big Hub MM2",
     Content = "Interface carregada com sucesso!",
@@ -76,37 +70,59 @@ Rayfield:Notify({
     Image = 4483362458,
 })
 
--- 🌟 FUNÇÕES AUXILIARES
-
--- Função para obter papel do jogador
 local function getPlayerRole(player)
-    if player.Character and player.Character:FindFirstChild("Knife") then
-        return "Murder"
-    elseif player.Character and player.Character:FindFirstChild("Gun") then
-        return "Sheriff"
-    else
-        return "Innocent"
+    if player.Character then
+        for _, item in pairs(player.Character:GetChildren()) do
+            if item:IsA("Tool") then
+                if item.Name:lower():find("knife") then
+                    return "Murder"
+                elseif item.Name:lower():find("gun") or item.Name:lower():find("revolver") then
+                    return "Sheriff"
+                end
+            end
+        end
+        
+        if player.Backpack then
+            for _, item in pairs(player.Backpack:GetChildren()) do
+                if item:IsA("Tool") then
+                    if item.Name:lower():find("knife") then
+                        return "Murder"
+                    elseif item.Name:lower():find("gun") or item.Name:lower():find("revolver") then
+                        return "Sheriff"
+                    end
+                end
+            end
+        end
     end
+    return "Innocent"
 end
 
--- Função para expandir hitbox
 local function expandHitbox(character, size)
-    if character and character:FindFirstChild("HumanoidRootPart") then
-        local hrp = character.HumanoidRootPart
-        hrp.Size = Vector3.new(size, size, size)
-        hrp.Transparency = 0.7
-        hrp.CanCollide = false
+    if character then
+        for _, part in pairs(character:GetChildren()) do
+            if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                part.Size = Vector3.new(size, size, size)
+                part.Transparency = 0.7
+                part.CanCollide = false
+                part.Massless = true
+            end
+        end
+        
+        if character:FindFirstChild("Head") then
+            character.Head.Size = Vector3.new(size, size, size)
+            character.Head.Transparency = 0.7
+            character.Head.CanCollide = false
+            character.Head.Massless = true
+        end
     end
 end
 
--- Função para teleportar
 local function teleportTo(position)
     if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
         LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(position)
     end
 end
 
--- Função para criar ESP
 local function createESP(player, color)
     if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
         local highlight = Instance.new("Highlight")
@@ -117,14 +133,11 @@ local function createESP(player, color)
     end
 end
 
--- Função para remover ESP
 local function removeESP(player)
     if player.Character and player.Character:FindFirstChild("BigHubESP") then
         player.Character.BigHubESP:Destroy()
     end
 end
-
--- 🌟 TAB MAIN
 
 local MainSection = MainTab:CreateSection("Combat Features")
 
@@ -160,9 +173,20 @@ local HitboxToggle = MainTab:CreateToggle({
             end
         else
             for _, player in pairs(Players:GetPlayers()) do
-                if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
-                    player.Character.HumanoidRootPart.Size = Vector3.new(2, 2, 1)
-                    player.Character.HumanoidRootPart.Transparency = 1
+                if player ~= LocalPlayer and player.Character then
+                    for _, part in pairs(player.Character:GetChildren()) do
+                        if part:IsA("BasePart") then
+                            if part.Name == "Head" then
+                                part.Size = Vector3.new(2, 1, 1)
+                            elseif part.Name == "Torso" or part.Name == "UpperTorso" then
+                                part.Size = Vector3.new(2, 2, 1)
+                            elseif part.Name == "HumanoidRootPart" then
+                                part.Size = Vector3.new(2, 2, 1)
+                            end
+                            part.Transparency = 0
+                            part.CanCollide = false
+                        end
+                    end
                 end
             end
         end
@@ -186,8 +210,6 @@ local AutoShootMurderToggle = MainTab:CreateToggle({
         autoShootMurder = Value
     end,
 })
-
--- 🌟 TAB AUTO
 
 local AutoSection = AutoTab:CreateSection("Automation Features")
 
@@ -218,6 +240,33 @@ local AutoCollectCoinsToggle = AutoTab:CreateToggle({
     end,
 })
 
+local AutoPickupGunToggle = AutoTab:CreateToggle({
+    Name = "Auto Pickup Gun",
+    CurrentValue = false,
+    Flag = "AutoPickupGun",
+    Callback = function(Value)
+        _G.autoPickupGun = Value
+    end,
+})
+
+local AutoRunToggle = AutoTab:CreateToggle({
+    Name = "Auto Run From Murder",
+    CurrentValue = false,
+    Flag = "AutoRun",
+    Callback = function(Value)
+        _G.autoRunFromMurder = Value
+    end,
+})
+
+local AutoSheriffToggle = AutoTab:CreateToggle({
+    Name = "Auto Shoot When Sheriff",
+    CurrentValue = false,
+    Flag = "AutoSheriff",
+    Callback = function(Value)
+        _G.autoSheriffShoot = Value
+    end,
+})
+
 local AutoSafeZoneToggle = AutoTab:CreateToggle({
     Name = "Auto Safe Zone",
     CurrentValue = false,
@@ -229,8 +278,6 @@ local AutoSafeZoneToggle = AutoTab:CreateToggle({
         end
     end,
 })
-
--- 🌟 TAB VISUAL
 
 local VisualSection = VisualTab:CreateSection("Visual Features")
 
@@ -326,28 +373,37 @@ local FlyToggle = VisualTab:CreateToggle({
     end,
 })
 
--- 🌟 TAB TELEPORT
-
 local TeleportSection = TeleportTab:CreateSection("Teleport Features")
 
 local TeleportGunButton = TeleportTab:CreateButton({
     Name = "Teleport to Gun",
     Callback = function()
-        local gun = Workspace:FindFirstChild("GunDrop")
-        if gun and gun:FindFirstChild("Handle") then
-            teleportTo(gun.Handle.Position)
-            Rayfield:Notify({
-                Title = "Teleport",
-                Content = "Teleportado para a arma!",
-                Duration = 3,
-            })
-        else
-            Rayfield:Notify({
-                Title = "Erro",
-                Content = "Arma não encontrada no mapa!",
-                Duration = 3,
-            })
+        local gun = nil
+        for _, item in pairs(Workspace:GetDescendants()) do
+            if item.Name == "GunDrop" or (item:IsA("Tool") and item.Name:find("Gun")) or item.Name == "Gun" then
+                gun = item
+                break
+            end
         end
+        
+        if gun then
+            local position = gun:IsA("Tool") and gun.Handle.Position or gun:IsA("Part") and gun.Position or gun:FindFirstChild("Handle") and gun.Handle.Position
+            if position then
+                teleportTo(position)
+                Rayfield:Notify({
+                    Title = "Teleport",
+                    Content = "Teleportado para a arma!",
+                    Duration = 3,
+                })
+                return
+            end
+        end
+        
+        Rayfield:Notify({
+            Title = "Erro",
+            Content = "Arma não encontrada no mapa!",
+            Duration = 3,
+        })
     end,
 })
 
@@ -379,7 +435,6 @@ local TeleportPlayerButton = TeleportTab:CreateButton({
     end,
 })
 
--- Atualizar lista de jogadores
 spawn(function()
     while wait(2) do
         local playerNames = {}
@@ -392,9 +447,18 @@ spawn(function()
     end
 end)
 
--- 🌟 LOOPS PRINCIPAIS
+spawn(function()
+    while wait(0.5) do
+        if hitboxExpanded then
+            for _, player in pairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer and player.Character then
+                    expandHitbox(player.Character, Rayfield.Flags.HitboxSize.CurrentValue)
+                end
+            end
+        end
+    end
+end)
 
--- Loop de Auto Shoot
 RunService.Heartbeat:Connect(function()
     if autoShootSheriff or autoShootMurder then
         for _, player in pairs(Players:GetPlayers()) do
@@ -412,7 +476,6 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
--- Loop de Auto Knife
 RunService.Heartbeat:Connect(function()
     if autoKnife and LocalPlayer.Character then
         if LocalPlayer.Backpack:FindFirstChild("Knife") and not LocalPlayer.Character:FindFirstChild("Knife") then
@@ -430,7 +493,6 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
--- Loop de Auto Collect Coins
 RunService.Heartbeat:Connect(function()
     if autoCollectCoins then
         for _, coin in pairs(Workspace:GetDescendants()) do
@@ -444,14 +506,12 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
--- Loop de Infinite Jump
 game:GetService("UserInputService").JumpRequest:Connect(function()
     if infiniteJumpEnabled and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
         LocalPlayer.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
     end
 end)
 
--- Loop de Fly
 local flying = false
 local flyConnection
 
@@ -496,7 +556,6 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
--- Loop de atualização de roles
 spawn(function()
     while wait(1) do
         local murderName = "N/A"
@@ -506,15 +565,19 @@ spawn(function()
             local role = getPlayerRole(player)
             if role == "Murder" then
                 murderName = player.Name
-                if espMurder then
+                if espMurder and player.Character then
                     removeESP(player)
                     createESP(player, Color3.fromRGB(255, 0, 0))
                 end
             elseif role == "Sheriff" then
                 sheriffName = player.Name
-                if espSheriff then
+                if espSheriff and player.Character then
                     removeESP(player)
                     createESP(player, Color3.fromRGB(0, 0, 255))
+                end
+            else
+                if not espEnabled and player.Character then
+                    removeESP(player)
                 end
             end
         end
@@ -523,6 +586,64 @@ spawn(function()
             Title = "Role & Status",
             Content = "Murder: " .. murderName .. " | Sheriff: " .. sheriffName
         })
+    end
+end)
+
+spawn(function()
+    while wait(0.5) do
+        if _G.autoPickupGun then
+            for _, item in pairs(Workspace:GetDescendants()) do
+                if (item.Name == "GunDrop" or item.Name:lower():find("gun")) and item:IsA("Tool") or (item:IsA("Part") and item.Name:lower():find("gun")) then
+                    local position = item:IsA("Tool") and item.Handle and item.Handle.Position or item.Position
+                    if position then
+                        teleportTo(position)
+                        wait(0.2)
+                        break
+                    end
+                end
+            end
+        end
+    end
+end)
+
+spawn(function()
+    while wait(0.1) do
+        if _G.autoRunFromMurder and LocalPlayer.Character then
+            for _, player in pairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer and getPlayerRole(player) == "Murder" then
+                    if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                        local murderPos = player.Character.HumanoidRootPart.Position
+                        local myPos = LocalPlayer.Character.HumanoidRootPart.Position
+                        local distance = (murderPos - myPos).Magnitude
+                        
+                        if distance < 30 then
+                            local runDirection = (myPos - murderPos).Unit * 50
+                            teleportTo(myPos + runDirection)
+                        end
+                    end
+                end
+            end
+        end
+    end
+end)
+
+spawn(function()
+    while wait(0.1) do
+        if _G.autoSheriffShoot and LocalPlayer.Character then
+            if getPlayerRole(LocalPlayer) == "Sheriff" then
+                for _, player in pairs(Players:GetPlayers()) do
+                    if player ~= LocalPlayer and getPlayerRole(player) == "Murder" then
+                        if player.Character and player.Character:FindFirstChild("Head") then
+                            if LocalPlayer.Character:FindFirstChildOfClass("Tool") then
+                                local tool = LocalPlayer.Character:FindFirstChildOfClass("Tool")
+                                if tool.Name:lower():find("gun") or tool.Name:lower():find("revolver") then
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
     end
 end)
 
